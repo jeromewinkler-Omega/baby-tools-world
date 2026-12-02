@@ -38,6 +38,16 @@
             <div class="mb-3 text-muted">No ratings yet</div>
           {% endif %}
         {% endwith %}
+        <div class="Product-Tags"> <!-- implementing the product tag above the buy button  -->
+             <h6>Product-Tags</h6>
+                {% if product.tags.all %}
+                    {% for tag in product.tags.all %}
+                      <span class="mb-3">{{ tag.name }}</span>
+                    {% endfor %}
+                {% else %}
+                  <span class="mb-3"> no tags available </span>
+                {% endif %}
+         </div>
 
         <div class="btn btn-primary btn-center mt-auto">Buy now</div>
       </div>
@@ -137,7 +147,7 @@
                          name="rating"
                          id="rating-{{ star }}"
                          value="{{ star }}"
-                         {% if form.rating.value|stringformat:"s" == star %}checked{% endif %}>
+                         {% if form.rating.value|stringformat:"s" == star %}checked{% endif %}                         >
                   <label for="rating-{{ star }}" title="{{ star }} star{% if star != '1' %}s{% endif %}">&#9733;</label>
                 {% endfor %}
               </div>

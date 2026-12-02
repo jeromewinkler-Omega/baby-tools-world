@@ -50,14 +50,18 @@ def product_detail(request, category_slug, pk):
                     comment.text = text
                     comment.save()
                 messages.success(request, "Your rating was {}.".format("submitted" if created else "updated"))
+                # brings back the input request text after submitting review `share your experience`
+                form = CommentForm(initial={"user": request.user if request.user.is_authenticated else None})
+
             else:
                 # Guest: create a new comment (no uniqueness constraint)
                 comment = form.save(commit=False)
                 comment.product = product
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
-
-            return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+                    # redirect needs to be deleted, otherwise the rendering after submitting does not work
+                    #
+                return redirect("product_detail", category_slug=category_slug, pk=product.pk)
     else:
         # Pre-fill form for authenticated user with existing comment (if any)
         initial = {}
@@ -66,6 +70,7 @@ def product_detail(request, category_slug, pk):
             if existing:
                 initial = {"rating": existing.rating, "text": existing.text}
         form = CommentForm(initial=initial)
+        #return redirect("product_detail", category_slug=category_slug, pk=product.pk)
 
     return render(
         request,
