@@ -1,3 +1,4 @@
+import uuid  # import from universally unique Identifiers
 from decimal import Decimal
 
 from django.conf import settings
@@ -23,12 +24,13 @@ class Category(models.Model):
 
 
 class Product(models.Model):
-
     category = models.ForeignKey(Category, null=True, on_delete=models.DO_NOTHING)
     description = models.TextField(max_length=250, null=True, blank=True)
     image = models.ImageField(upload_to="imgs/products/", null=True, blank=True)
     name = models.CharField(max_length=80, blank=False, null=False)
     price = models.DecimalField(max_digits=6, decimal_places=2, validators=[MinValueValidator(Decimal("0.00"))])
+    tags = models.ManyToManyField("Tag", related_name="products", blank=True)  # to connect manytomany
+
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -72,3 +74,21 @@ class Comment(models.Model):
     def __str__(self):
         who = self.user.username if self.user else (self.guest_name or "Guest")
         return f"{who} - {self.rating}★"
+
+
+class Tag(models.Model):
+    """Tag model for products with ManyToMany relation in Product(models.Model)
+
+    helps to tag, filter and organize products in a flexable way
+    """
+
+    name = models.CharField(max_length=50, unique=True, null=False, blank=False)
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    # for more readable textfield in URL / length needs to be short for no injections
+    # blank = true overtake name as readable route parameter / path segment
+    slug = models.SlugField(max_length=20, unique=True, null=False, blank=True)
+
+    def __str__(self) -> str:
+        return self.name
