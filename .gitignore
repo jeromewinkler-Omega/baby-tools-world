@@ -127,11 +127,13 @@ celerybeat.pid
 
 # Environments
 *env
+*.env*
 !example.env
 *venv
 
 env.bak/
 venv.bak/
+btw-venv/
 
 # Spyder project settings
 .spyderproject
