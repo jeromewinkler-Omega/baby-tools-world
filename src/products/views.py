@@ -59,9 +59,8 @@ def product_detail(request, category_slug, pk):
                 comment.product = product
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
-                    # redirect needs to be deleted, otherwise the rendering after submitting does not work
-                    #
-                return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+                # redirect needs to be deleted, otherwise the rendering after submitting does not work
+                # return redirect("product_detail", category_slug=category_slug, pk=product.pk)
     else:
         # Pre-fill form for authenticated user with existing comment (if any)
         initial = {}
@@ -70,7 +69,7 @@ def product_detail(request, category_slug, pk):
             if existing:
                 initial = {"rating": existing.rating, "text": existing.text}
         form = CommentForm(initial=initial)
-        #return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+        # return redirect("product_detail", category_slug=category_slug, pk=product.pk)
 
     return render(
         request,
