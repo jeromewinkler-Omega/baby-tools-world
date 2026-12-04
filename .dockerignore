@@ -1,6 +1,33 @@
-*venv
-README.md
-LICENSE
-*.env
+
+# Git & CI/CD
+.git
+.github
+.gitlab
+.gitlab-ci.yml
+.gitattributes
+.gitignore
 *.gitlab
 *.github
+# Lokale Python-Umgebung & Caches
+*venv
+btw-venv/
+__pycache__/
+*.py[cod]
+.coverage
+
+# Lokale Datenbank & Geheimnisse (WICHTIG!)
+*.env
+src/.env
+!example.env
+src/db.sqlite3
+
+# Dokumentation & Linter
+docs/
+README.md
+LICENSE
+.markdownlint-cli2.yaml
+
+# Docker & IDE
+Dockerfile
+.dockerignore
+.idea/
