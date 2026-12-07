@@ -1,12 +1,20 @@
 from django.contrib import messages
 from django.db.models import Avg, Count
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import CommentForm
 from .models import Category, Comment, Product
 
 
-def product_list(request, category_slug=None):
+def product_list(request: HttpRequest, category_slug: str | None = None) -> HttpResponse:
+    """Render the product list, optionally filtered by category.
+    Args:
+        request: The incoming HTTP request.
+        category_slug: Optional slug used to filter products by category.
+    Returns:
+        The rendered product list response.
+    """
     categories = Category.objects.all()
     products = Product.objects.select_related("category").annotate(
         avg_rating=Avg("comments__rating"), total_ratings=Count("comments")
@@ -16,7 +24,8 @@ def product_list(request, category_slug=None):
     return render(request, "products.html", {"categories": categories, "products": products})
 
 
-def product_detail(request, category_slug, pk):
+def product_detail(request: HttpRequest, category_slug: str, pk: int) -> HttpResponse:
+    """Render the product detail view, optionally filtered by category."""
     product = get_object_or_404(
         Product.objects.select_related("category").annotate(
             avg_rating=Avg("comments__rating"), total_ratings=Count("comments")
@@ -50,14 +59,17 @@ def product_detail(request, category_slug, pk):
                     comment.text = text
                     comment.save()
                 messages.success(request, "Your rating was {}.".format("submitted" if created else "updated"))
+                # brings back the input request text after submitting review `share your experience`
+                form = CommentForm(initial={"user": request.user if request.user.is_authenticated else None})
+
             else:
                 # Guest: create a new comment (no uniqueness constraint)
                 comment = form.save(commit=False)
                 comment.product = product
                 comment.save()
                 messages.success(request, "Thank you for your rating.")
-
-            return redirect("product_detail", category_slug=category_slug, pk=product.pk)
+                # redirect needs to be deleted, otherwise the rendering after submitting does not work
+                # return redirect("product_detail", category_slug=category_slug, pk=product.pk)
     else:
         # Pre-fill form for authenticated user with existing comment (if any)
         initial = {}
@@ -66,6 +78,7 @@ def product_detail(request, category_slug, pk):
             if existing:
                 initial = {"rating": existing.rating, "text": existing.text}
         form = CommentForm(initial=initial)
+        # return redirect("product_detail", category_slug=category_slug, pk=product.pk)
 
     return render(
         request,

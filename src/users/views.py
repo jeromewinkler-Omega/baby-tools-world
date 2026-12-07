@@ -1,13 +1,14 @@
 # Create your views here.
 from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
+from django.http import HttpRequest, HttpResponse
 from django.shortcuts import redirect, render
 
 from .forms import LoginForm, RegisterForm
 
 
 # Create your views here.
-def user_register(request):
+def user_register(request: HttpRequest) -> HttpResponse:
     """This function handles user registrations and will delegate the user to the login page."""
     if request.method == "POST":
         form = RegisterForm(request.POST)
@@ -21,7 +22,7 @@ def user_register(request):
     return render(request, "register.html", {"form": form})
 
 
-def user_login(request):
+def user_login(request: HttpRequest) -> HttpResponse:
     """This function handles user logins and will delegate the user to the home page."""
     if request.method == "POST":
         form = LoginForm(request.POST)
@@ -49,7 +50,7 @@ def user_login(request):
     )
 
 
-def user_logout(request):
+def user_logout(request: HttpRequest) -> HttpResponse:
     """This function handles user logouts and will delegate the user to the home page."""
     logout(request)
     return redirect("/")
