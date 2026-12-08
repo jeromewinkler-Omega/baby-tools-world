@@ -6,6 +6,30 @@ The project was developed for educational purposes only and therefore has no cla
 > [!NOTE]
 > This project assumes you already know the Python programming language
 
+## Table of Content
+
+
+- [Prerequisites](#prerequisites)
+- [Quickstart](#quickstart)
+- [Project Structure](#project-structure)
+- [Apps Overview](#apps-overview)
+- [Feature: Product Tagging (Many-to-Many)](#-feature-product-tagging-many-to-many)
+  - [Architecture & Key Benefits](#architecture--key-benefits)
+  - [Implementation Example (`models.py`)](#implementation-example-modelspy)
+- [Usage](#usage)
+  - [Configuration](#configuration)
+  - [Using the Tag modell](#using-the-tag-modell-)
+  - [Running the linting tools](#running-the-linting-tools)
+    - [When to run this](#when-to-run-this)
+  - [Testing](#testing)
+    - [Running test](#running-tests)
+  - [Running with a WSGI Server](#running-with-a-wsgi-server)
+  - [Seeding the application with data](#seeding-the-application-with-data)
+  - [Containerization](../docs/Setup%20&%20testing/Containerisation.md)
+  - [Testing](../docs/Setup%20&%20testing/testing.md)
+  - [WSGI](../docs/Setup%20&%20testing/wsgi.md)
+
+
 ## Prerequisites
 
 In order to seamlessly interact with the repository and the software it contains you need to following tools preinstalled:
@@ -23,7 +47,7 @@ In order to quickly get started with the project follow these steps:
    #when local  
 3. create a virtual environment with `btw-venv`
     1. activate the virtual environment:
-        - on Windows run: `btw-venv/Scripts/activate`
+        - on Windows run: `../btw-venv/Scripts/activate`
         - on MacOS/Linux run: `source btw-venv/bin/activate`
 4. install the project dependencies with `pip install -r requirements.txt`
 5. configure required application environment variables
@@ -41,7 +65,7 @@ In order to quickly get started with the project follow these steps:
 - `.gitlab`: GitLab specific project files
 - `.github`: GitHub specific project files
 - `src`: application source code, containing the django project, apps, and other files
-- `requirements.txt`: the project dependencies
+- `../requirements.txt`: the project dependencies
 
 ### Apps Overview
 
@@ -51,6 +75,31 @@ The project is modularized into several apps:
 - `users`: Handles user authentication and registration.
 
 Each app has its own `models.py`, `views.py`, `urls.py`, and `admin.py` files to encapsulate its functionality.
+
+## 🏷️ Feature: Product Tagging (Many-to-Many)
+
+The shop app uses a dedicated `Tag` model to flexibly label and organize products across different categories. This is implemented via a **Many-to-Many relationship (`ManyToManyField`)**, allowing a single product to have multiple tags while a single tag can be assigned to multiple products.
+
+### Architecture & Key Benefits
+* **Centralized Management:** Tags are stored once in the `Tag` model and can be updated or deleted globally.
+* **Clean Database Structure:** Django automatically manages the n:m relationship using an intermediary join table, preventing data redundancy.
+* **Filtering & Marketing:** Enables dynamic grouping of products for promotions, seasonal campaigns, or attributes (e.g., *"Sale"*, *"Bestseller"*, *"New Arrival"*) independent of their primary category.
+
+### Implementation Example (`models.py`)
+
+```python
+class Tag(models.Model):
+    """Tag model for products with ManyToMany relation in Product(models.Model)
+    helps to tag, filter and organize products in a flexable way
+    """
+    name = models.CharField(max_length=50, unique=True, null=False, blank=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self) -> str:
+        return self.name
+```
+
 
 ## Usage
 
@@ -63,9 +112,29 @@ To configure the project, follow these steps:
 1. Copy the example environment file to the `src` directory: `cp example.env src/.env`.
     - the file needs to be stored next to the manage.py file in order to function properly.
     Other locations might also work but there is no guarantee, and in last consequence you will need to update to project correspondingly.
-2. Open your `src/.env` and set the required environment variables:
+2. Open your `../src/.env` and set the required environment variables:
     - `ALLOWED_HOSTS`: provide a list of comma-separated values for the allowed host configuration => Defaults to `'localhost,127.0.0.1,0.0.0.0,Server-IP'`
     - `DEBUG`: Set to `True` for development or `False` for production. Defaults to `True`
+
+
+### Using the Tag modell 
+* **Filter all products by a specific tag:**  
+  
+e.g. via HTML searchbar 
+
+```html
+<p id="id_tags_input" class="selector-filter">
+    flex ==$0
+    <label for="id_tags_input">
+        <span class="help-tooltip search-label-icon"
+              aria-label=" Type into the box to filter down the list of available tags"></span>
+        ::after
+    </label>
+    <input type="text" placeholder="Filter" id="id_tags_input">
+</p>
+
+```
+
 
 ### Running the linting tools
 
@@ -118,7 +187,7 @@ To run the tests with the `django testrunner` you can use the following command:
 
 - `python manage.py test`, you need to run this in the folder where `manage.py` lives -> `src`
 
-For more information about testing, refer to the testing documentation in this repository, see [testing documentation](./docs/testing.md)
+For more information about testing, refer to the testing documentation in this repository, see [testing documentation](Setup%20&%20testing/testing.md)
 
 ### Running with a WSGI Server
 
@@ -136,7 +205,7 @@ the application can handle HTTP requests efficiently and reliably in a scalable 
 > See the following [quote](https://docs.gunicorn.org/en/stable/index.html) from the official gunicorn website:
 >> Gunicorn ‘Green Unicorn’ is a Python WSGI HTTP Server for UNIX.
 
-For more information about WSGI and its configuration, see the [wsgi documentation](./docs/wsgi.md).
+For more information about WSGI and its configuration, see the [wsgi documentation](Setup%20&%20testing/wsgi.md).
 
 ### Seeding the application with data
 
@@ -150,86 +219,7 @@ In order to run that command go to the directory, where your `manage.py` file is
 python manage.py seed_db
 ```
 
-### Containerization
 
-https://docs.docker.com/reference/cli/docker/context/
-
-All commands are executed locally in **Windows PowerShell** (from the parent project folder `C:\DevSecOps_Projects\Docusaurus-J\BTW`).
-
----
-
-## 1.Unlock the SSH key in the agent
-
-After every PC restart, the SSH key must be unlocked once for the background service:
-```powershell
-ssh-add C:\Users\Users\.ssh\v-server_id_ed25519
-```
----
-
-## 2. Build the image on the virtual server
-
-```powershell
-docker --context V-Server build -t baby-tools-world:local -f baby-tools-world/Dockerfile baby-tools-world
-```
-
----
-
-## 3. Stop old container 
-
-### Productive operation (background mode `-d` with auto-restart)
-```powershell
-# Remove old container (if present)
-docker --context V-Server rm -f baby-tools-world
-```
-
----
-
-## 4. Superuser & database management
-
-### Interactively create a new superuser
-```powershell
-docker --context V-Server exec -it baby-tools-world python manage.py createsuperuser
-```
-https://docs.docker.com/reference/cli/docker/container/exec/ 
-
-### Display existing users in the database
-```powershell
-docker --context V-Server exec baby-tools-world python manage.py shell -c "from django.contrib.auth import get_user_model; User = get_user_model(); print([(u.username, u.is_superuser, u.is_active) for u in User.objects.all()])"
-```
-
-### Change the password of an existing superuser (e.g., `Admin`)
-```powershell
-docker --context V-Server exec -it baby-tools-world python manage.py changepassword Admin
-```
-
----
-
-## 5. Container control & monitoring (remote maintenance)
-https://docs.docker.com/reference/cli/docker/context/use/
-
-Docker context commands manage Docker daemon contexts:
-| Action | Meaning |
-| :- | :-|
-|docker context create|create a context|
-|docker context ls |list contexts|
-|docker context show |show the current context|
-|docker context use CONTEXT |set the default context|
-|docker context inspect|display context details|
-|docker context update |update a context|
-|docker context rm |remove contexts|
-|docker context export / import |export or import contexts|
-
-For a single command, use the global flag: docker --context NAME ps.
-
-| Action | PowerShell-Command |
-| :-| :- |
-|**stop container** | `docker --context V-Server stop baby-tools-world` |
-|**start container after it was stopped** | `docker --context V-Server start baby-tools-world` | 
-|**restart container** | `docker --context V-Server restart baby-tools-world` |
-|**stop & delete container** | `docker --context V-Server rm -f baby-tools-world` |
-|**show logs** | `docker --context V-Server logs baby-tools-world` |
-|**watch live Logs** | `docker --context V-Server logs -f baby-tools-world` |
-|**Check status of all container** | `docker --context V-Server ps -a` |
 
 
 
